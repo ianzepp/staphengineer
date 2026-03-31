@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STAPH ENGINEER - I Am The Architecture</title>
+<meta name="description" content="The website of a Staph Engineer. You're welcome.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --neon-pink: #ff00ff;
+    --neon-green: #39ff14;
+    --neon-cyan: #00ffff;
+    --neon-yellow: #ffff00;
+    --neon-orange: #ff6600;
+    --bg-dark: #0a0a0a;
+    --bg-darker: #050505;
+  }
+
+  body {
+    background: var(--bg-dark);
+    color: #fff;
+    font-family: 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', cursive;
+    overflow-x: hidden;
+    cursor: crosshair;
+    min-height: 100vh;
+  }
+
+  /* ===== GLOBAL CHAOS ===== */
+
+  @keyframes glitch {
+    0% { transform: translate(0); text-shadow: -2px 0 var(--neon-pink), 2px 0 var(--neon-cyan); }
+    20% { transform: translate(-3px, 3px); text-shadow: 2px 0 var(--neon-pink), -2px 0 var(--neon-cyan); }
+    40% { transform: translate(3px, -3px); text-shadow: -2px 0 var(--neon-green), 2px 0 var(--neon-pink); }
+    60% { transform: translate(-2px, 2px); text-shadow: 2px 0 var(--neon-cyan), -2px 0 var(--neon-green); }
+    80% { transform: translate(2px, -2px); text-shadow: -2px 0 var(--neon-pink), 2px 0 var(--neon-yellow); }
+    100% { transform: translate(0); text-shadow: -2px 0 var(--neon-pink), 2px 0 var(--neon-cyan); }
+  }
+
+  @keyframes rainbow-border {
+    0% { border-color: var(--neon-pink); }
+    25% { border-color: var(--neon-green); }
+    50% { border-color: var(--neon-cyan); }
+    75% { border-color: var(--neon-yellow); }
+    100% { border-color: var(--neon-pink); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-10px) rotate(2deg); }
+    75% { transform: translateY(10px) rotate(-2deg); }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 1; filter: brightness(1); }
+    50% { opacity: 0.8; filter: brightness(1.5); }
+  }
+
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10% { transform: translateX(-5px) rotate(-1deg); }
+    20% { transform: translateX(5px) rotate(1deg); }
+    30% { transform: translateX(-5px) rotate(-1deg); }
+    40% { transform: translateX(5px) rotate(1deg); }
+    50% { transform: translateX(-3px); }
+    60% { transform: translateX(3px); }
+    70% { transform: translateX(-2px); }
+    80% { transform: translateX(2px); }
+    90% { transform: translateX(-1px); }
+  }
+
+  @keyframes scanline {
+    0% { top: -5%; }
+    100% { top: 105%; }
+  }
+
+  @keyframes neon-flicker {
+    0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+    20%, 24%, 55% { opacity: 0.4; }
+  }
+
+  @keyframes drift {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    50% { transform: translateX(20px) rotate(5deg); }
+  }
+
+  /* Scanline overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.03);
+    animation: scanline 8s linear infinite;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ===== LOADING BAR ===== */
+  #loading-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #000;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Press Start 2P', monospace;
+    transition: opacity 0.5s;
+  }
+  #loading-overlay.hidden { opacity: 0; pointer-events: none; }
+  #loading-text {
+    color: var(--neon-green);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  #loading-bar-container {
+    width: 400px;
+    max-width: 80vw;
+    height: 30px;
+    border: 2px solid var(--neon-green);
+    background: #111;
+    position: relative;
+  }
+  #loading-bar {
+    height: 100%;
+    background: var(--neon-green);
+    width: 0%;
+    transition: width 0.1s;
+  }
+  #loading-percent {
+    color: var(--neon-green);
+    font-size: 12px;
+    margin-top: 10px;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    position: relative;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(255, 0, 255, 0.1) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 50%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+      var(--bg-dark);
+  }
+
+  .hero h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(2rem, 8vw, 6rem);
+    animation: glitch 0.3s infinite;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    line-height: 1.3;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 span.staph {
+    color: var(--neon-pink);
+    display: block;
+    font-size: 1.2em;
+  }
+
+  .hero .subtitle {
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    color: var(--neon-cyan);
+    animation: neon-flicker 3s infinite;
+    max-width: 700px;
+    margin: 20px auto;
+  }
+
+  .ascii-art {
+    font-family: monospace;
+    font-size: clamp(6px, 1.2vw, 14px);
+    color: var(--neon-green);
+    white-space: pre;
+    animation: drift 10s ease-in-out infinite, pulse-glow 2s infinite;
+    margin: 30px auto;
+    line-height: 1.2;
+  }
+
+  .hero .scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    color: var(--neon-yellow);
+    font-size: 14px;
+    animation: float 2s ease-in-out infinite, blink 1.5s infinite;
+  }
+
+  /* ===== SECTIONS ===== */
+  section {
+    padding: 80px 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .section-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(1.2rem, 4vw, 2.5rem);
+    text-align: center;
+    margin-bottom: 40px;
+    animation: glitch 0.5s infinite;
+    color: var(--neon-pink);
+  }
+
+  .section-title:hover {
+    animation: shake 0.3s infinite;
+    color: var(--neon-green);
+  }
+
+  /* ===== ABOUT ===== */
+  .about-grid {
+    display: grid;
+    gap: 20px;
+  }
+
+  .about-card {
+    background: linear-gradient(135deg, rgba(255, 0, 255, 0.1), rgba(0, 255, 255, 0.05));
+    border: 2px solid var(--neon-pink);
+    padding: 25px;
+    animation: rainbow-border 3s infinite, float 6s ease-in-out infinite;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    transition: all 0.3s;
+  }
+
+  .about-card:hover {
+    transform: scale(1.05) rotate(1deg);
+    box-shadow: 0 0 30px var(--neon-pink), 0 0 60px var(--neon-cyan);
+  }
+
+  .about-card .emoji {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .about-card strong {
+    color: var(--neon-green);
+  }
+
+  /* ===== MARQUEE SKILLS ===== */
+  .skills-section {
+    background: linear-gradient(to right, var(--bg-darker), var(--bg-dark), var(--bg-darker));
+    padding: 60px 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .skills-section .section-title {
+    padding: 0 20px;
+  }
+
+  marquee {
+    font-size: 1.3rem;
+    padding: 15px 0;
+    color: var(--neon-yellow);
+    font-weight: bold;
+  }
+
+  marquee:nth-child(odd) { color: var(--neon-cyan); }
+  marquee:nth-child(3) { color: var(--neon-green); }
+
+  .skill-item {
+    display: inline;
+    padding: 0 30px;
+  }
+
+  .skill-item::after {
+    content: ' \1F525 ';
+  }
+
+  /* ===== ADR TABLE ===== */
+  .adr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .adr-table th {
+    background: var(--neon-pink);
+    color: #000;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    padding: 15px 10px;
+    text-align: left;
+  }
+
+  .adr-table td {
+    border: 1px solid #333;
+    padding: 15px 10px;
+    vertical-align: top;
+  }
+
+  .adr-table tr:hover {
+    background: rgba(255, 0, 255, 0.1);
+    transform: scale(1.01);
+  }
+
+  .adr-table .adr-id {
+    font-family: monospace;
+    color: var(--neon-green);
+    font-weight: bold;
+    white-space: nowrap;
+  }
+
+  .adr-table .status {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.6rem;
+    padding: 4px 8px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .status-approved { background: var(--neon-green); color: #000; }
+  .status-yolo { background: var(--neon-orange); color: #000; }
+  .status-mandatory { background: var(--neon-pink); color: #fff; }
+  .status-pending { background: var(--neon-yellow); color: #000; animation: blink 1s infinite; }
+
+  /* ===== TESTIMONIALS ===== */
+  .testimonials-grid {
+    display: grid;
+    gap: 25px;
+  }
+
+  .testimonial {
+    background: rgba(255, 255, 255, 0.03);
+    border-left: 4px solid var(--neon-cyan);
+    padding: 25px 30px;
+    font-style: italic;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    position: relative;
+    transition: all 0.3s;
+  }
+
+  .testimonial:hover {
+    border-left-color: var(--neon-pink);
+    transform: translateX(10px);
+    box-shadow: -4px 0 20px var(--neon-pink);
+  }
+
+  .testimonial::before {
+    content: '\201C';
+    font-size: 4rem;
+    color: var(--neon-cyan);
+    position: absolute;
+    top: -10px;
+    left: 10px;
+    opacity: 0.3;
+  }
+
+  .testimonial-author {
+    display: block;
+    margin-top: 15px;
+    font-style: normal;
+    color: var(--neon-yellow);
+    font-size: 0.9rem;
+  }
+
+  /* ===== TECH STACK ===== */
+  .stack-wall {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .stack-pill {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    transition: all 0.3s;
+    cursor: default;
+    animation: float calc(3s + var(--delay, 0s)) ease-in-out infinite;
+  }
+
+  .stack-pill:hover {
+    animation: spin 0.5s linear infinite;
+    box-shadow: 0 0 20px currentColor;
+    transform: scale(1.3);
+    z-index: 10;
+  }
+
+  .stack-pill:nth-child(4n+1) { color: var(--neon-pink); border-color: var(--neon-pink); }
+  .stack-pill:nth-child(4n+2) { color: var(--neon-green); border-color: var(--neon-green); }
+  .stack-pill:nth-child(4n+3) { color: var(--neon-cyan); border-color: var(--neon-cyan); }
+  .stack-pill:nth-child(4n) { color: var(--neon-yellow); border-color: var(--neon-yellow); }
+
+  /* ===== CONTACT ===== */
+  .contact-box {
+    text-align: center;
+    padding: 40px;
+    border: 3px dashed var(--neon-green);
+    animation: rainbow-border 2s infinite;
+    font-size: 1.2rem;
+    line-height: 1.8;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .contact-box p {
+    margin-bottom: 15px;
+  }
+
+  .contact-method {
+    font-family: monospace;
+    color: var(--neon-green);
+    font-size: 0.95rem;
+    background: rgba(57, 255, 20, 0.1);
+    padding: 15px;
+    margin: 15px 0;
+    border: 1px solid rgba(57, 255, 20, 0.3);
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 2px solid #222;
+    font-size: 0.85rem;
+    color: #666;
+  }
+
+  footer .visitor-counter {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1rem;
+    color: var(--neon-green);
+    background: #000;
+    border: 2px inset #444;
+    display: inline-block;
+    padding: 10px 20px;
+    margin: 15px 0;
+  }
+
+  footer .retro-badge {
+    display: inline-block;
+    border: 2px outset #888;
+    padding: 5px 12px;
+    margin: 5px;
+    font-family: 'Times New Roman', serif;
+    font-size: 0.8rem;
+    color: #ccc;
+    background: #222;
+  }
+
+  footer .under-construction {
+    color: var(--neon-yellow);
+    animation: blink 0.8s infinite;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    margin-top: 20px;
+  }
+
+  /* ===== CURSOR TRAIL ===== */
+  .cursor-dot {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: opacity 0.5s;
+  }
+
+  /* ===== KONAMI CHAOS ===== */
+  .konami-active {
+    animation: shake 0.1s infinite !important;
+  }
+
+  .konami-active .about-card,
+  .konami-active .testimonial,
+  .konami-active .stack-pill {
+    animation: spin 1s linear infinite !important;
+  }
+
+  .konami-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 15px;
+    background: var(--neon-pink);
+    color: #000;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.8rem;
+    text-align: center;
+    z-index: 9999;
+    animation: blink 0.3s infinite;
+  }
+
+  /* ===== SEPARATOR ===== */
+  .separator {
+    text-align: center;
+    padding: 20px;
+    font-size: 2rem;
+    color: var(--neon-pink);
+    animation: pulse-glow 2s infinite;
+    user-select: none;
+  }
+
+  /* ===== REDUCED MOTION ===== */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    body::after { display: none; }
+  }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 600px) {
+    .hero h1 { font-size: clamp(1.5rem, 10vw, 3rem); }
+    .ascii-art { font-size: 5px; }
+    .adr-table { font-size: 0.75rem; }
+    .adr-table th { font-size: 0.5rem; padding: 8px 5px; }
+    .adr-table td { padding: 10px 5px; }
+    section { padding: 50px 15px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-overlay">
+  <div id="loading-text">INITIALIZING EXCELLENCE...</div>
+  <div id="loading-bar-container">
+    <div id="loading-bar"></div>
+  </div>
+  <div id="loading-percent">0%</div>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="ascii-art" aria-hidden="true">
+        _____ _______       _____  _    _
+       / ____|__   __|/\   |  __ \| |  | |
+      | (___    | |  /  \  | |__) | |__| |
+       \___ \   | | / /\ \ |  ___/|  __  |
+       ____) |  | |/ ____ \| |    | |  | |
+      |_____/   |_/_/    \_\_|    |_|  |_|
+    E N G I N E E R I N G   E X C E L L E N C E
+  </div>
+  <h1><span class="staph">STAPH</span> ENGINEER</h1>
+  <p class="subtitle">I don't write code. Code writes itself in my presence. I just approve the PR.</p>
+  <div class="scroll-hint">[ SCROLL DOWN IF YOU DARE ]</div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<div class="separator">* * * * * * * * *</div>
+<section>
+  <h2 class="section-title">// ABOUT ME</h2>
+  <div class="about-grid">
+    <div class="about-card">
+      <span class="emoji" aria-hidden="true">&#x1F9E0;</span>
+      <strong>10x developer</strong> (100x on Fridays, 0.1x during standups). I once refactored a microservice into a <strong>picoservice</strong>. It was so small it achieved quantum tunneling and now exists in two AWS regions simultaneously.
+    </div>
+    <div class="about-card">
+      <span class="emoji" aria-hidden="true">&#x1F4CB;</span>
+      My pull requests <strong>review themselves</strong>. My code has never had a bug &mdash; only <strong>undocumented features</strong> that users haven&rsquo;t earned the privilege of understanding yet.
+    </div>
+    <div class="about-card">
+      <span class="emoji" aria-hidden="true">&#x1F3D7;&#xFE0F;</span>
+      I architect systems so scalable they handle traffic that <strong>doesn&rsquo;t exist yet</strong>. My last design doc was 47 pages and the conclusion was <strong>&ldquo;just use a hash map.&rdquo;</strong>
+    </div>
+    <div class="about-card">
+      <span class="emoji" aria-hidden="true">&#x1F4A1;</span>
+      I have <strong>mass-deleted</strong> production databases <strong>on purpose</strong> and called it &ldquo;architecture simplification.&rdquo; The CEO thanked me. (The CEO is also me. I am the CEO of deleting things.)
+    </div>
+    <div class="about-card">
+      <span class="emoji" aria-hidden="true">&#x26A0;&#xFE0F;</span>
+      Senior engineers ask <em>me</em> to explain their own code. I once mass-drew an architecture diagram so complex it was classified by the Department of Defense as a <strong>topological weapon</strong>.
+    </div>
+  </div>
+</section>
+
+<!-- ===== SKILLS MARQUEE ===== -->
+<div class="separator">&#x2605; &#x2605; &#x2605; &#x2605; &#x2605; &#x2605; &#x2605;</div>
+<section class="skills-section">
+  <h2 class="section-title">// SKILLS</h2>
+  <marquee scrollamount="4" direction="left">
+    <span class="skill-item">YAML Whispering</span>
+    <span class="skill-item">Enterprise-Grade Hello World</span>
+    <span class="skill-item">Blockchain-Driven TDD</span>
+    <span class="skill-item">AI-Powered Standup Meetings</span>
+    <span class="skill-item">Synergy Optimization</span>
+    <span class="skill-item">Kubernetes Feng Shui</span>
+    <span class="skill-item">Agile Waterfall Hybrid</span>
+    <span class="skill-item">Quantum CSS</span>
+  </marquee>
+  <marquee scrollamount="6" direction="right">
+    <span class="skill-item">Microservice Whittling</span>
+    <span class="skill-item">Docker-in-Docker-in-Docker</span>
+    <span class="skill-item">Recursive Scrum</span>
+    <span class="skill-item">Machine Learning for Jira Tickets</span>
+    <span class="skill-item">NoSQL, NoProblems, NoDB</span>
+    <span class="skill-item">Vibe-Driven Architecture</span>
+    <span class="skill-item">GPT-Integrated Code Reviews</span>
+    <span class="skill-item">Principal Yak Shaving</span>
+  </marquee>
+  <marquee scrollamount="3" direction="left">
+    <span class="skill-item">Weaponized TypeScript</span>
+    <span class="skill-item">Cloud-Native Napping</span>
+    <span class="skill-item">Serverless Servers</span>
+    <span class="skill-item">Sprint Velocity Astrology</span>
+    <span class="skill-item">Monorepo Diplomacy</span>
+    <span class="skill-item">OAuth2 for Feelings</span>
+    <span class="skill-item">GraphQL Therapy</span>
+    <span class="skill-item">Legacy Code Necromancy</span>
+  </marquee>
+  <marquee scrollamount="8" direction="right">
+    <span class="skill-item">Thought Leadership (FAANG-Certified)</span>
+    <span class="skill-item">Design Doc Filibustering</span>
+    <span class="skill-item">Incident Response Improv</span>
+    <span class="skill-item">Load-Bearing Whiteboard Drawings</span>
+    <span class="skill-item">Terraform for Emotional Infrastructure</span>
+    <span class="skill-item">Zero-Downtime Ego Deployment</span>
+    <span class="skill-item">Hot Take Engineering</span>
+    <span class="skill-item">Config-Driven Existentialism</span>
+  </marquee>
+</section>
+
+<!-- ===== ARCHITECTURE DECISIONS ===== -->
+<div class="separator">&#x2592;&#x2592;&#x2592;&#x2592;&#x2592;&#x2592;&#x2592;&#x2592;&#x2592;&#x2592;&#x2592;&#x2592;&#x2592;&#x2592;&#x2592;</div>
+<section>
+  <h2 class="section-title">// ARCHITECTURE DECISIONS</h2>
+  <div style="overflow-x: auto;">
+  <table class="adr-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>DECISION</th>
+        <th>RATIONALE</th>
+        <th>STATUS</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="adr-id">ADR-001</td>
+        <td>Replace all databases with a single JSON file</td>
+        <td>MongoDB is just a JSON file with extra steps. We are simply removing the extra steps.</td>
+        <td><span class="status status-approved">APPROVED</span></td>
+      </tr>
+      <tr>
+        <td class="adr-id">ADR-002</td>
+        <td>Microservices? No. Nanoservices.</td>
+        <td>Each function gets its own Kubernetes cluster. This is the way.</td>
+        <td><span class="status status-yolo">YOLO'd</span></td>
+      </tr>
+      <tr>
+        <td class="adr-id">ADR-003</td>
+        <td>All meetings replaced with Slack threads</td>
+        <td>Meetings are just synchronous Slack threads with worse latency. We are optimizing for throughput.</td>
+        <td><span class="status status-approved">APPROVED</span></td>
+      </tr>
+      <tr>
+        <td class="adr-id">ADR-004</td>
+        <td>Mandatory 10-page design doc for any change > 1 line</td>
+        <td>If you can't write 10 pages about a one-line fix, you don't understand it well enough.</td>
+        <td><span class="status status-mandatory">MANDATORY</span></td>
+      </tr>
+      <tr>
+        <td class="adr-id">ADR-005</td>
+        <td>Production is the only environment</td>
+        <td>Staging is a lie we tell ourselves. Test in prod or don't test at all.</td>
+        <td><span class="status status-yolo">YOLO'd</span></td>
+      </tr>
+      <tr>
+        <td class="adr-id">ADR-006</td>
+        <td>Rewrite everything in Rust (again)</td>
+        <td>The previous Rust rewrite was written in Rust 2021 edition. We are now in the Rust 2024 era. This is non-negotiable.</td>
+        <td><span class="status status-pending">PENDING</span></td>
+      </tr>
+      <tr>
+        <td class="adr-id">ADR-007</td>
+        <td>Observability budget now exceeds infrastructure budget</td>
+        <td>We need to monitor the monitors. Quis custodiet ipsos custodes? Datadog, apparently.</td>
+        <td><span class="status status-approved">APPROVED</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<div class="separator">&#x2726; &#x2726; &#x2726; &#x2726; &#x2726;</div>
+<section>
+  <h2 class="section-title">// TESTIMONIALS</h2>
+  <div class="testimonials-grid">
+    <div class="testimonial">
+      This person mass-migrated our entire FAANG codebase from a monorepo to 40,000 individual repos in a single weekend. Productivity increased by 0%. But the <em>architecture</em>&hellip; chef's kiss.
+      <span class="testimonial-author">&mdash; Anonymous VP of Suffering</span>
+    </div>
+    <div class="testimonial">
+      They joined a 30-minute meeting, mass-drew 14 sequence diagrams, mass-deleted a microservice, and left without saying a word. The service had been broken for 2 years. No one noticed it was gone.
+      <span class="testimonial-author">&mdash; Director of Standing Meetings</span>
+    </div>
+    <div class="testimonial">
+      I once mass-asked them to review my PR. They mass-responded with a 200-line comment that was just the entire Wikipedia article for &ldquo;separation of concerns.&rdquo; I mass-cried. Then I mass-refactored. They were right.
+      <span class="testimonial-author">&mdash; Senior Crier, Platform Team</span>
+    </div>
+    <div class="testimonial">
+      Their design doc had a table of contents, an appendix, and a bibliography. For a color change. The color change was &ldquo;rejected&rdquo; because it didn't have an ADR.
+      <span class="testimonial-author">&mdash; Principal Pixel Pusher</span>
+    </div>
+    <div class="testimonial">
+      They mass-automated themselves out of a job. Then mass-automated the job back into existence. Then mass-promoted themselves to manage it. Truly inspiring.
+      <span class="testimonial-author">&mdash; Head of Recursive Management</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TECH STACK ===== -->
+<div class="separator">[ * ] [ * ] [ * ] [ * ] [ * ]</div>
+<section>
+  <h2 class="section-title">// MY STACK</h2>
+  <div class="stack-wall" id="stack-wall">
+    <!-- Populated by JS for maximum absurdity -->
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<div class="separator">&#x2620; &#x2620; &#x2620; &#x2620; &#x2620;</div>
+<section>
+  <h2 class="section-title">// CONTACT</h2>
+  <div class="contact-box">
+    <p>To reach me, simply <strong>mass-deploy a Kubernetes cluster</strong> spelling out your message in pod names. I'll see it.</p>
+    <div class="contact-method">
+      $ kubectl get pods -A | grep -o '[a-z]' | tr -d '\n'<br>
+      > "hello i would like to discuss architecture"
+    </div>
+    <p>Alternatively, mass-open a GitHub issue titled <strong>&ldquo;[URGENT] [P0] [SEV0] [NOT A DRILL]&rdquo;</strong> on any repository. I monitor all of them.</p>
+    <p style="font-size: 0.85rem; color: #888; margin-top: 20px;">
+      (Real talk: if you want to actually reach me, you'll figure it out. That's the first interview question.)
+    </p>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="visitor-counter">
+    VISITORS: <span id="visitor-count">8,420,691,337</span>
+  </div>
+  <br>
+  <div class="retro-badge">Best viewed in Netscape Navigator 4.0</div>
+  <div class="retro-badge">Made with mass-suffering</div>
+  <div class="retro-badge">640K ought to be enough</div>
+  <div class="retro-badge">Works on My Machine&trade;</div>
+  <br><br>
+  <div class="under-construction">
+    &#x26A0; UNDER CONSTRUCTION &#x26A0; UNDER CONSTRUCTION &#x26A0; UNDER CONSTRUCTION &#x26A0;
+  </div>
+  <p style="margin-top: 20px; color: #444;">&copy; 2025-&infin; STAPH ENGINEER &bull; All rights mass-reserved &bull; No rights were mass-harmed in the making of this website</p>
+</footer>
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== LOADING BAR (goes to 99% and STAYS THERE) =====
+  const overlay = document.getElementById('loading-overlay');
+  const bar = document.getElementById('loading-bar');
+  const percentText = document.getElementById('loading-percent');
+  const loadingText = document.getElementById('loading-text');
+
+  const loadingMessages = [
+    'INITIALIZING EXCELLENCE...',
+    'COMPILING SYNERGY...',
+    'MASS-DOWNLOADING MORE RAM...',
+    'RETICULATING SPLINES...',
+    'MASS-DEPLOYING KUBERNETES...',
+    'MASS-MIGRATING TO THE CLOUD...',
+    'MASS-OPTIMIZING BLOCKCHAIN...',
+    'MASS-ALIGNING DIVS...',
+    'MASS-INDEXING OPINIONS...',
+    'LOADING THOUGHT LEADERSHIP...',
+    'ESTABLISHING DOMINANCE...',
+    '99% COMPLETE (ESTIMATED: NEVER)...'
+  ];
+
+  let progress = 0;
+  let msgIndex = 0;
+
+  const loadingInterval = setInterval(() => {
+    if (progress < 99) {
+      progress += Math.random() * 15;
+      if (progress > 99) progress = 99;
+      bar.style.width = progress + '%';
+      percentText.textContent = Math.floor(progress) + '%';
+
+      if (Math.floor(progress) > (msgIndex + 1) * 8 && msgIndex < loadingMessages.length - 1) {
+        msgIndex++;
+        loadingText.textContent = loadingMessages[msgIndex];
+      }
+    } else {
+      // Stuck at 99% for dramatic effect, then reveal
+      clearInterval(loadingInterval);
+      percentText.textContent = '99%';
+      loadingText.textContent = loadingMessages[loadingMessages.length - 1];
+
+      setTimeout(() => {
+        bar.style.width = '100%';
+        percentText.textContent = '100%';
+        loadingText.textContent = 'WELCOME, MORTAL.';
+        setTimeout(() => { overlay.classList.add('hidden'); }, 600);
+      }, 1500);
+    }
+  }, 150);
+
+  // ===== CURSOR TRAIL =====
+  const colors = ['#ff00ff', '#39ff14', '#00ffff', '#ffff00', '#ff6600'];
+  let dotCount = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    if (dotCount > 30) return; // limit active dots
+    dotCount++;
+    const dot = document.createElement('div');
+    dot.className = 'cursor-dot';
+    dot.style.left = e.clientX + 'px';
+    dot.style.top = e.clientY + 'px';
+    dot.style.background = colors[Math.floor(Math.random() * colors.length)];
+    dot.style.boxShadow = '0 0 6px ' + dot.style.background;
+    document.body.appendChild(dot);
+
+    setTimeout(() => { dot.style.opacity = '0'; }, 300);
+    setTimeout(() => { dot.remove(); dotCount--; }, 800);
+  });
+
+  // ===== TECH STACK WALL =====
+  const techs = [
+    'JavaScript', 'TypeScript', 'Rust', 'Go', 'Python', 'Java', 'C++', 'COBOL',
+    'React', 'Vue', 'Svelte', 'Angular', 'jQuery (ironic)', 'jQuery (unironic)',
+    'Node.js', 'Deno', 'Bun', 'Next.js', 'Nuxt.js', 'Astro',
+    'Docker', 'Kubernetes', 'Helm', 'Terraform', 'Pulumi', 'Ansible',
+    'AWS', 'GCP', 'Azure', 'Cloudflare', 'Heroku (RIP)', 'Vercel',
+    'PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'SQLite', 'JSON File',
+    'GraphQL', 'REST', 'gRPC', 'SOAP (yes really)', 'Carrier Pigeon Protocol',
+    'Git', 'SVN (for the vibes)', 'Mercurial (respect)', 'FTP (no judgment)',
+    'Linux', 'macOS', 'Windows (under duress)', 'TempleOS (spiritually)',
+    'Vim', 'Emacs', 'VS Code', 'Notepad++', 'Microsoft Word', 'Google Sheets',
+    'Blockchain', 'Web3', 'Web4', 'Web5 (preemptive)',
+    'AI/ML', 'Deep Learning', 'Shallow Learning', 'No Learning',
+    'Agile', 'Scrum', 'Kanban', 'ScrumBan', 'YOLO-Ban',
+    'Datadog', 'Grafana', 'Prometheus', 'PagerDuty (PTSD)',
+    'Figma', 'Sketch', 'MS Paint', 'ASCII Art',
+    'ChatGPT', 'Claude', 'Copilot', 'Stack Overflow (2008-2023 RIP)',
+    'Nginx', 'Apache', 'Caddy', 'A Raspberry Pi in my closet',
+    'ElasticSearch', 'Kafka', 'RabbitMQ', 'Carrier Pigeons (redundant)',
+    'YAML', 'TOML', 'JSON', 'XML (hostile)', 'INI (vintage)',
+    'TailwindCSS', 'Bootstrap', 'CSS-in-JS', 'CSS-in-YAML', 'Inline Styles (power move)',
+    'Microservices', 'Nanoservices', 'Picoservices', 'Monolith (full circle)',
+    'Vibes', 'Intention', 'Manifestation', 'Prayer-Driven Development',
+    'Excel', 'Google Sheets', 'Airtable', 'A Whiteboard Photo', 'Napkin.txt'
+  ];
+
+  const stackWall = document.getElementById('stack-wall');
+  techs.forEach((tech, i) => {
+    const pill = document.createElement('span');
+    pill.className = 'stack-pill';
+    pill.textContent = tech;
+    pill.style.setProperty('--delay', (i * 0.1) + 's');
+    stackWall.appendChild(pill);
+  });
+
+  // ===== VISITOR COUNTER (slowly incrementing) =====
+  const counterEl = document.getElementById('visitor-count');
+  let count = 8420691337;
+  setInterval(() => {
+    count += Math.floor(Math.random() * 50) + 1;
+    counterEl.textContent = count.toLocaleString();
+  }, 100);
+
+  // ===== KONAMI CODE EASTER EGG =====
+  const konamiCode = [
+    'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
+    'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight',
+    'KeyB', 'KeyA'
+  ];
+  let konamiIndex = 0;
+  let konamiActive = false;
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code === konamiCode[konamiIndex]) {
+      konamiIndex++;
+      if (konamiIndex === konamiCode.length) {
+        konamiIndex = 0;
+        if (!konamiActive) {
+          konamiActive = true;
+          document.body.classList.add('konami-active');
+
+          const banner = document.createElement('div');
+          banner.className = 'konami-banner';
+          banner.textContent = 'MAXIMUM OVERDRIVE ACTIVATED - YOU HAVE UNLEASHED THE FULL POWER OF THE STAPH ENGINEER';
+          document.body.prepend(banner);
+
+          document.body.style.background = 'linear-gradient(45deg, #ff00ff, #00ffff, #39ff14, #ffff00, #ff6600)';
+          document.body.style.backgroundSize = '400% 400%';
+          document.body.style.animation = 'rainbow-bg 2s ease infinite';
+
+          const style = document.createElement('style');
+          style.textContent = '@keyframes rainbow-bg { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }';
+          document.head.appendChild(style);
+        }
+      }
+    } else {
+      konamiIndex = 0;
+    }
+  });
+
+  // ===== DEV TOOLS CONSOLE MESSAGES =====
+  const consoleMessages = [
+    '%c STAPH ENGINEER %c You found the console. Impressive. Most people just mass-use the GUI like peasants.',
+    '%c STAPH ENGINEER %c Looking for bugs? There are none. Only features awaiting documentation.',
+    '%c STAPH ENGINEER %c This website was mass-architected using a proprietary framework called "raw HTML."',
+    '%c STAPH ENGINEER %c If you can read this, you are mass-overqualified. Please submit a 10-page design doc.',
+    '%c STAPH ENGINEER %c console.log is my preferred observability platform.',
+    '%c STAPH ENGINEER %c This page has mass-zero dependencies. Your node_modules weeps.',
+    '%c STAPH ENGINEER %c The CSS is intentionally unhinged. It is a mass-artistic choice.',
+    '%c STAPH ENGINEER %c Welcome to the source. The architecture is "vibes-driven." Proceed accordingly.'
+  ];
+
+  consoleMessages.forEach((msg, i) => {
+    setTimeout(() => {
+      console.log(
+        msg,
+        'background: #ff00ff; color: #000; font-weight: bold; padding: 2px 6px;',
+        'color: #39ff14;'
+      );
+    }, 2000 + i * 3000);
+  });
+
+  // ===== RANDOM ROTATION ON ABOUT CARDS =====
+  document.querySelectorAll('.about-card').forEach((card, i) => {
+    card.style.animationDelay = (i * 0.5) + 's';
+  });
+
+})();
+</script>
+
+</body>
+</html>
